@@ -1,6 +1,22 @@
 Huawei 4/5G WiFi LTE Band Selector
 
-Enable LTE band selection within your browser. 2 parts..
+Enable LTE band selection within your browser. It is JavaScript that you run on the web page of a Huawei router, after logging in. 2 parts..
+
+## What it does
+Part 1, [`HuaweiLTE-DNSBandSel.js`](HuaweiLTE-DNSBandSel.js), adds a panel to the router page, refreshed every 2.5 seconds:
+
+- **Signal:** RSRP, RSRQ, SINR and RSSI, with bars for RSRP and RSRQ. The 5G values appear when the router reports them.
+- **Connection:** main band and its download/upload bandwidth, allowed LTE bands, CELL ID, ENB ID, antennas (`INT`/`EXT`) and a `4G+` indicator.
+- **Band selection:** the `SET` button chooses the LTE bands, and the `Force 4G` checkbox, if ticked before the bands are sent with `SET`, restricts the router to 4G (otherwise the network mode is set to automatic).
+- **Cell location:** the ENB ID links to the cell on the LTEItaly map.
+- **DHCP settings:** shows the subnet mask and DNS fields (`dhcp_mask`, `dhcp_dns`) of the router's DHCP page.
+
+Part 2 (old), [`HuaweiLTE-DNSBandSel-old.js`](HuaweiLTE-DNSBandSel-old.js), shows the band and signal in a pop-up and selects bands, without a panel. The file only defines the functions: the snippets in "How-to Part 2" also call them.
+
+## Thanks to
+https://github.com/0xAA/Huawei_Tool
+https://github.com/ECOFRI/HuaweiLTEBandSelector
+https://lteitaly.it/
 
 # Working Environment
 ## Supported devices
@@ -17,15 +33,15 @@ Huawei B2368
 and many others..
 
 ## Supported clients
-Every Javascript supported modern browsers.
+Every modern browser with JavaScript support (Part 1 also needs `BigInt`).
 
 ### Tested on these clients.
 Mac OS Safari, Chrome
 iOS Safari
 Windows 10 Firefox,Edge, Chrome (Web Console)
 
-#It is permanent even after reboot
-#For reset band and setting, simple factory reset..
+The setting is permanent even after reboot (except on routers that fail to maintain the settings, see "Advise" above).
+To reset band and setting, do a factory reset.
 
 # How-to Part 1
 1. First go on to your page. (Ex. 192.168.8.1)
@@ -56,8 +72,7 @@ Assuming that your Main is 7 and the aggregate is 3, if we wanted to set it the 
 But what if we wanted 3 to be Main?
 Simply just add "m" Ex: m3+7.
 
-For the more technical:  There are 3 commands usable on the console (once the script is run)
-netmode, signal and status. Have fun!
+For the more technical: once the script is running, type `netmode`, `signal` or `status` on the console to see the last raw response from the router. Have fun!
 
 ## Setting Subnet and DNS Selection
 ![Alt text](/img1.3.PNG)
@@ -67,6 +82,8 @@ netmode, signal and status. Have fun!
 2. Log-in to your device.
 3. Run these javascript.
 If you add this script to "Bookmark", you can use this tool in iOS Safari.
+
+This older version selects bands only from the main page (`/html/home.html`), takes `ALL` (not `AUTO`) for every band, does not support the `m` prefix and always sets the router to 4G only.
 
 ## Show current LTE band & signal
 ![Alt text](/img2.png)
@@ -79,8 +96,3 @@ javascript:currentBand();function currentBand(){$.ajax({type:"GET",async:true,ur
 ```javascript
 javascript:ltebandselection();function currentBand(){$.ajax({type:"GET",async:true,url:"/api/device/signal",error:function(request,status,error){alert("Signal Error:"+request.status+"\n"+"message:"+request.responseText+"\n"+"error:"+error)},success:function(data){var report="";report=report+"RSRQ/RSRP/SINR :"+extractXML("rsrq",data)+"/"+extractXML("rsrp",data)+"/"+extractXML("sinr",data);report=report+"\nBand : "+extractXML("band",data)+" - "+extractXML("dlbandwidth",data);report=report+"\nEARFCN : "+extractXML("earfcn",data);alert(report)}})}function extractXML(tag,data){try{return data.split("</"+tag+">")[0].split("<"+tag+">")[1]}catch(err){return err.message}}function ltebandselection(){if(arguments.length==0){var band=prompt("Please input desirable LTE band number. If you want to use multiple LTE bands, write down multiple band number joined with '+'. If you want to use every supported bands, write down 'ALL'. (Ex. SKT 1+3+5+7 / KT 1+3+8 / LG U+ 1+5+7)","ALL");if(band==null||band===""){return}}else var band=arguments[0];if(!window.location.href.includes("/html/home.html")){alert("You can use this function only in main page.");return}else{var bs=band.split("+");var ltesum=0;if(band.toUpperCase()==="ALL"){ltesum="7FFFFFFFFFFFFFFF"}else{for(var i=0;i<bs.length;i++){ltesum=ltesum+Math.pow(2,parseInt(bs[i])-1)}ltesum=ltesum.toString(16);console.log("LTEBand:"+ltesum)}$.ajax({type:"GET",async:true,url:"/html/home.html",error:function(request,status,error){alert("Token Error:"+request.status+"\n"+"message:"+request.responseText+"\n"+"error:"+error)},success:function(data){var datas=data.split('name="csrf_token" content="');var token=datas[datas.length-1].split('"')[0];setTimeout(function(){$.ajax({type:"POST",async:true,url:"/api/net/net-mode",headers:{__RequestVerificationToken:token},contentType:"application/xml",data:"<request><NetworkMode>03</NetworkMode><NetworkBand>3FFFFFFF</NetworkBand><LTEBand>"+ltesum+"</LTEBand></request>",success:function(nd){alert(nd)},error:function(request,status,error){alert("Net Mode Error:"+request.status+"\n"+"message:"+request.responseText+"\n"+"error:"+error)}})},2e3)}})}}
 ```
-
-## Thanks to 
-https://github.com/0xAA/Huawei_Tool
-https://github.com/ECOFRI/HuaweiLTEBandSelector
-https://lteitaly.it/
