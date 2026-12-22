@@ -27,7 +27,7 @@ An [older pop-up version](#older-pop-up-version) without a panel is also include
 
 ## Requirements
 
-A Huawei router. I tested these devices:
+A Huawei router. Tested devices (E5778 and E5885 come from [ECOFRI/HuaweiLTEBandSelector](https://github.com/ECOFRI/HuaweiLTEBandSelector)):
 
 - B535, B525, B618, B818
 - E5778
@@ -68,6 +68,8 @@ Select `SET` (top left) and enter the bands you want, separated by `+` (for exam
 
 To restrict the router to 4G, tick `Force 4G` before you send the bands. Otherwise the network mode is set to automatic.
 
+`SET` also overwrites the router's 2G/3G band setting (`NetworkBand` becomes `3FFFFFFF`).
+
 The setting is permanent, even after a reboot, except on routers that [fail to keep it](#troubleshooting). To reset the bands and settings, do a factory reset.
 
 ### Choosing the main band
@@ -100,7 +102,7 @@ While the script is running, type `netmode`, `signal` or `status` in the console
 
 ### Older pop-up version
 
-[`HuaweiLTE-DNSBandSel-old.js`](HuaweiLTE-DNSBandSel-old.js) shows the band and signal in a pop-up and selects bands. The file only defines the functions: the scripts below also call them.
+[`HuaweiLTE-DNSBandSel-old.js`](HuaweiLTE-DNSBandSel-old.js) shows the band and signal in a pop-up and selects bands. `HuaweiLTE-DNSBandSel-old.js` is almost all from [ECOFRI/HuaweiLTEBandSelector](https://github.com/ECOFRI/HuaweiLTEBandSelector). The file only defines the functions: the scripts below also call them.
 
 It differs from the panel:
 
@@ -111,7 +113,7 @@ It differs from the panel:
 
 Open your router page, log in and run one of these scripts. If you save it as a bookmark, you can use it in iOS Safari.
 
-To show the current LTE band and signal:
+To show the current LTE band and signal (`img2.png` is from [ECOFRI/HuaweiLTEBandSelector](https://github.com/ECOFRI/HuaweiLTEBandSelector)):
 
 ![Pop-up on the router page showing RSRQ, RSRP, SINR, bandwidth and EARFCN](img2.png)
 
@@ -126,7 +128,7 @@ javascript:currentBand();function currentBand(){$.ajax({type:"GET",async:true,ur
 
 </details>
 
-To select LTE bands:
+To select LTE bands (`img1.png` is from [ECOFRI/HuaweiLTEBandSelector](https://github.com/ECOFRI/HuaweiLTEBandSelector)):
 
 ![Pop-up on the router page asking for the LTE band numbers, with ALL as the default](img1.png)
 
@@ -158,5 +160,5 @@ So I always recommend buying a router that allows BTS settings, for example:
 Thanks to:
 
 - [0xAA/Huawei_Tool](https://github.com/0xAA/Huawei_Tool)
-- [ECOFRI/HuaweiLTEBandSelector](https://github.com/ECOFRI/HuaweiLTEBandSelector)
+- [ECOFRI/HuaweiLTEBandSelector](https://github.com/ECOFRI/HuaweiLTEBandSelector): source of `HuaweiLTE-DNSBandSel-old.js`, `img1.png`, `img2.png` and `sample.png`
 - [LTEItaly](https://lteitaly.it/): the cell map opened from `ENB ID`
